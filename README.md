@@ -2,11 +2,18 @@
 
 Sistema de **vistoria de equipamentos** da On.loc (empréstimo de equipamentos com número de patrimônio).
 
+## Projeto relacionado
+
+Este é o **front-end** (Angular). A API fica em outro repositório:
+**[apiCppOnLocVistoria](https://github.com/lucasrennok/apiCppOnLocVistoria)** — C++ (Drogon) + MySQL.
+Para usar o sistema completo, suba a API e aponte este front para ela (veja
+[Configuração](#configuração-env)).
+
 ## Stack
 
 - **Angular 20** (standalone components + signals)
 - **PrimeNG** (tema Aura) + PrimeIcons — UI em **pt-BR**
-- **MSW** (Mock Service Worker) — API mockada enquanto o backend C++ não existe
+- **MSW** (Mock Service Worker) — API simulada, opcional, para rodar o front sem o backend
 - **Jest** (testes unitários) · **Playwright** (testes E2E)
 
 ## Estrutura
@@ -25,6 +32,7 @@ src/app/
 
 ```bash
 npm install
+cp .env.example .env # veja "Configuração (.env)"
 npm start            # http://localhost:4200
 ```
 
@@ -42,16 +50,35 @@ npm run e2e          # end-to-end (Playwright) — requer `npx playwright instal
 npm run build        # gera dist/
 ```
 
-## Mocks de API
+## Configuração (.env)
 
-Os mocks (MSW) estão ativos via `ENABLE_API_MOCKS = true` em `src/main.ts`.
-Os endpoints ficam sob o prefixo `/api` e são definidos em `src/app/core/mocks/handlers.ts`.
+As variáveis ficam no `.env` da raiz. Antes de `npm start`, `npm run build` e
+dos testes, o script `scripts/generate-env.mjs` gera
+`src/environments/environment.ts` a partir delas.
 
-**Credenciais de exemplo:**
-- Analista: `analista@onloc.com.br` (qualquer senha)
-- Gestor: `gestor@onloc.com.br` (qualquer senha)
+| Variável           | Descrição                                                        | Padrão  |
+| ------------------ | ---------------------------------------------------------------- | ------- |
+| `API_BASE`         | URL base da API                                                  | `/api`  |
+| `ENABLE_API_MOCKS` | `true` usa a API simulada (MSW) em vez da API real               | `false` |
 
-Quando o backend real estiver disponível, troque a flag para `false`.
+**Com a API real rodando localmente** ([apiCppOnLocVistoria](https://github.com/lucasrennok/apiCppOnLocVistoria), porta 8080):
+
+```bash
+API_BASE=http://localhost:8080/api
+ENABLE_API_MOCKS=false
+```
+
+A API já libera o CORS para `http://localhost:4200` por padrão.
+
+**Sem backend (API simulada):**
+
+```bash
+ENABLE_API_MOCKS=true
+```
+
+Os endpoints simulados ficam em `src/app/core/mocks/handlers.ts`. Usuários de
+exemplo (aceitam qualquer senha): `analista@onloc.com.br` e
+`gestor@onloc.com.br`.
 
 ## Documentação
 
